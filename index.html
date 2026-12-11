@@ -534,6 +534,7 @@ function addObject(type='box') {
   });
 
   const mesh=new THREE.Mesh(geometry,material);
+  mesh.position.set(objects.length * 1.8, 0, 0);
   mesh.position.y=0;
   scene.add(mesh);
   objects.push(mesh);
