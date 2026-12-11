@@ -342,5 +342,251 @@ if(e.key==="Enter")send();
 
 renderProjects();
 </script>
-</body>
+<!-- JENN.AI 3D STUDIO -->
+<section id="jenn-3d-studio">
+  <div class="studio-heading">
+    <div>
+      <span class="studio-tag">JENN.AI CREATIVE ENGINE</span>
+      <h2>3D Studio</h2>
+      <p>Create and explore 3D scenes in your browser.</p>
+    </div>
+    <span class="studio-live">● LIVE VIEWPORT</span>
+  </div>
+
+  <div class="studio-layout">
+    <div class="viewport-panel">
+      <div id="jenn3d-viewport">
+        <div class="viewport-loading">Loading 3D Studio...</div>
+      </div>
+      <div class="viewport-caption">
+        DRAG TO ROTATE · PINCH TO ZOOM
+      </div>
+    </div>
+
+    <div class="studio-controls">
+      <h3>Scene Objects</h3>
+
+      <button onclick="jennAddObject('box')">＋ Add Cube</button>
+      <button onclick="jennAddObject('sphere')">＋ Add Sphere</button>
+      <button onclick="jennAddObject('torus')">＋ Add Torus</button>
+
+      <label for="jenn3d-color">Object Colour</label>
+      <input id="jenn3d-color" type="color" value="#b879ff"
+        onchange="jennChangeColor(this.value)">
+
+      <button onclick="jennToggleAnimation()" id="jenn3d-motion">
+        Pause Animation
+      </button>
+
+      <button onclick="jennResetScene()">Reset Scene</button>
+
+      <div class="studio-status" id="jenn3d-status">
+        1 object in scene
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+#jenn-3d-studio {
+  margin: 45px 0;
+  padding: 24px;
+  border: 1px solid #39304e;
+  border-radius: 22px;
+  background: linear-gradient(145deg,#171322,#090910);
+  color: #fff;
+}
+#jenn-3d-studio * { box-sizing: border-box; }
+.studio-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:20px;
+}
+.studio-heading h2 { font-size:28px; margin:8px 0; }
+.studio-heading p { color:#aaa2bb; margin:0; }
+.studio-tag { color:#d58cff; font-size:10px; letter-spacing:2px; }
+.studio-live { color:#75e9bd; font-size:10px; }
+.studio-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 190px;
+  gap:16px;
+}
+#jenn3d-viewport {
+  width:100%;
+  height:390px;
+  position:relative;
+  overflow:hidden;
+  border-radius:16px;
+  background:radial-gradient(circle,#29203e,#080811 75%);
+}
+#jenn3d-viewport canvas {
+  display:block;
+  width:100%;
+  height:100%;
+  touch-action:none;
+}
+.viewport-loading {
+  position:absolute;
+  top:50%;
+  width:100%;
+  text-align:center;
+  color:#d58cff;
+}
+.viewport-caption {
+  color:#8e849f;
+  font-size:10px;
+  padding:10px 2px;
+  letter-spacing:1px;
+}
+.studio-controls {
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.studio-controls h3 { margin:0 0 8px; }
+.studio-controls button {
+  padding:12px;
+  color:white;
+  background:#282037;
+  border:1px solid #59446e;
+  border-radius:10px;
+  cursor:pointer;
+}
+.studio-controls button:active { background:#7043a0; }
+.studio-controls label { color:#b9afc9; margin-top:8px; }
+.studio-controls input { width:100%; height:42px; }
+.studio-status {
+  color:#75e9bd;
+  font-size:12px;
+  margin-top:8px;
+}
+@media(max-width:650px) {
+  .studio-layout { grid-template-columns:1fr; }
+  #jenn3d-viewport { height:320px; }
+  .studio-controls { display:grid; grid-template-columns:1fr 1fr; }
+  .studio-controls h3,.studio-controls label,
+  .studio-controls input,.studio-status { grid-column:1/-1; }
+}
+</style>
+
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+import { OrbitControls } from
+'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js';
+
+const viewport = document.getElementById('jenn3d-viewport');
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#100b1b');
+
+const camera = new THREE.PerspectiveCamera(
+  45, viewport.clientWidth / viewport.clientHeight, 0.1, 100
+);
+camera.position.set(4,3,6);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias:true,
+  alpha:true
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setSize(viewport.clientWidth,viewport.clientHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+viewport.innerHTML = '';
+viewport.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera,renderer.domElement);
+controls.enableDamping = true;
+
+scene.add(new THREE.AmbientLight(0xffffff,1.5));
+
+const light = new THREE.DirectionalLight(0xffffff,3);
+light.position.set(4,6,5);
+scene.add(light);
+
+const grid = new THREE.GridHelper(12,24,0x8c55bd,0x39294e);
+grid.position.y = -1.2;
+scene.add(grid);
+
+const objects = [];
+
+function addObject(type='box') {
+  let geometry;
+
+  if(type==='sphere') geometry=new THREE.SphereGeometry(0.8,48,32);
+  else if(type==='torus') geometry=new THREE.TorusGeometry(0.7,0.25,20,80);
+  else geometry=new THREE.BoxGeometry(1.3,1.3,1.3);
+
+  const material=new THREE.MeshStandardMaterial({
+    color:document.getElementById('jenn3d-color').value,
+    metalness:0.35,
+    roughness:0.3
+  });
+
+  const mesh=new THREE.Mesh(geometry,material);
+  mesh.position.y=0;
+  scene.add(mesh);
+  objects.push(mesh);
+  updateStatus();
+}
+
+window.jennAddObject = addObject;
+
+window.jennChangeColor = function(color) {
+  objects.forEach(obj=>obj.material.color.set(color));
+};
+
+window.jennResetScene = function() {
+  objects.forEach(obj=>{
+    scene.remove(obj);
+    obj.geometry.dispose();
+    obj.material.dispose();
+  });
+  objects.length=0;
+  addObject('box');
+};
+
+window.jennToggleAnimation = function() {
+  rotating=!rotating;
+  document.getElementById('jenn3d-motion').textContent =
+    rotating ? 'Pause Animation' : 'Play Animation';
+};
+
+function updateStatus() {
+  document.getElementById('jenn3d-status').textContent =
+    objects.length+' object(s) in scene';
+}
+
+let rotating=true;
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  if(rotating) {
+    objects.forEach(obj=>{
+      obj.rotation.y+=0.006;
+      obj.rotation.x+=0.002;
+    });
+  }
+
+  controls.update();
+  renderer.render(scene,camera);
+}
+
+addObject('box');
+animate();
+
+window.addEventListener('resize',()=>{
+  const width=viewport.clientWidth;
+  const height=viewport.clientHeight;
+  camera.aspect=width/height;
+  camera.updateProjectionMatrix();
+  renderer.setSize(width,height);
+});
+</script>
+<!-- END JENN.AI 3D STUDIO --></body>
 </html>
