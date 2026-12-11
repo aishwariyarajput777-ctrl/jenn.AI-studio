@@ -1,599 +1,1186 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090811">
-<title>Jenn.AI Studio</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jenn.AI Studio — 3D Workspace</title>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
 
 <style>
 :root {
---bg:#090811;
---panel:#141222;
---line:#302a49;
---text:#f5f1ff;
---muted:#aaa3bd;
---pink:#e78acb;
---violet:#9b8cff;
---cyan:#72d9e8;
-}
-*{box-sizing:border-box}
-body{
-margin:0;
-background:radial-gradient(ellipse at 80% -10%,#342052,transparent 40%),var(--bg);
-color:var(--text);
-font:15px/1.5 system-ui,sans-serif;
-}
-button,input,textarea{font:inherit}
-button{cursor:pointer}
-.shell{max-width:1250px;margin:auto;padding:22px}
-.top{
-display:flex;align-items:center;justify-content:space-between;
-border-bottom:1px solid #ffffff18;padding:10px 0 20px;
-}
-.brand{display:flex;align-items:center;gap:12px;font-weight:800}
-.logo{
-width:42px;height:42px;border-radius:14px;
-background:linear-gradient(135deg,var(--pink),var(--violet),var(--cyan));
-display:grid;place-items:center;color:#100d1b;font-weight:900;font-size:20px;
-}
-.brand small{display:block;color:var(--muted);font-size:11px}
-.btn{
-border:1px solid var(--line);background:#ffffff0b;
-color:var(--text);border-radius:12px;padding:10px 15px;
-}
-.primary{
-border:0;background:linear-gradient(110deg,#d77fbe,#8d82ef);
-color:#170f23;font-weight:800;
-}
-.hero{
-padding:42px 0 28px;display:grid;
-grid-template-columns:1.35fr .65fr;gap:24px;
-}
-.eyebrow{color:var(--cyan);letter-spacing:2px;font-size:11px}
-h1{font-size:clamp(36px,6vw,66px);line-height:1.05}
-.gradient{
-background:linear-gradient(90deg,#fff,var(--pink),#a99aff);
-background-clip:text;color:transparent;
-}
-.hero p{color:var(--muted)}
-.card{
-background:linear-gradient(145deg,#ffffff0d,#ffffff04);
-border:1px solid var(--line);border-radius:20px;
-}
-.hero-card{padding:25px;text-align:center}
-.orb{
-width:115px;height:115px;border-radius:50%;margin:auto auto 15px;
-background:radial-gradient(circle at 35% 30%,#fff,#e9a3db 15%,#9179f0 45%,#31245e 72%);
-box-shadow:0 0 65px #a68bff77;
-animation:float 4s ease-in-out infinite;
-}
-@keyframes float{50%{transform:translateY(-9px)}}
-.sectionhead{margin:25px 0 14px}
-.sectionhead h2{margin:0}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
-.studio{padding:17px;min-height:140px;text-align:left;color:var(--text)}
-.studio:hover{border-color:var(--violet)}
-.icon{font-size:25px}
-.studio h3{font-size:15px;margin:9px 0 3px}
-.studio p{font-size:12px;color:var(--muted)}
-.workgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.pad{padding:20px}
-.field{
-width:100%;border:1px solid var(--line);
-background:#0c0a16;color:white;border-radius:12px;padding:12px;
-}
-textarea.field{min-height:110px;resize:vertical}
-.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
-.output,.chatlog{
-background:#0c0a16;border:1px solid var(--line);
-padding:13px;border-radius:12px;
-}
-.output{white-space:pre-wrap;margin-top:12px}
-.chatlog{height:190px;overflow:auto;display:flex;flex-direction:column;gap:9px}
-.bubble{padding:10px 12px;border-radius:13px;background:#24203a;font-size:13px}
-.user{align-self:flex-end;background:#4b3b70}
-.note,.small{font-size:12px;color:var(--muted);margin-top:12px}
-.projectlist{display:grid;gap:8px}
-.project{padding:11px;border:1px solid var(--line);border-radius:12px}
-.modal{
-position:fixed;inset:0;background:#000a;
-display:grid;place-items:center;padding:18px;z-index:5;
-}
-.modalbox{
-max-width:620px;width:100%;background:#171428;
-border:1px solid var(--line);border-radius:20px;
-padding:22px;max-height:90vh;overflow:auto;
-}
-.hidden{display:none!important}
-.close{float:right}
-.footer{text-align:center;padding:30px;color:var(--muted);font-size:11px}
-@media(max-width:850px){
-.grid{grid-template-columns:repeat(2,1fr)}
-.hero{grid-template-columns:1fr}
-.hero-card{display:none}
-.workgrid{grid-template-columns:1fr}
-}
-@media(max-width:430px){
-.shell{padding:15px}
-.studio{padding:13px}
-}
-</style>
-</head>
-
-<body>
-<div class="shell">
-
-<header class="top">
-<div class="brand">
-<div class="logo">J</div>
-<div>Jenn.AI Studio<small>YOUR CREATIVE UNIVERSE</small></div>
-</div>
-<button class="btn" id="projectsBtn">My Projects</button>
-</header>
-
-<section class="hero">
-<div>
-<div class="eyebrow">ONE IDEA. A WHOLE CINEMATIC UNIVERSE.</div>
-<h1>Your imagination.<br><span class="gradient">Your universe.</span></h1>
-<p>Plan stories, shape characters, design scenes and organise your filmmaking workflow.</p>
-<div class="row">
-<button class="btn primary" id="startBtn">＋ Start a project</button>
-<button class="btn" id="askTop">Ask Jennie ✦</button>
-</div>
-</div>
-<div class="card hero-card">
-<div class="orb"></div>
-<h3>Ask Jennie</h3>
-<p>Your creative filmmaking companion.</p>
-</div>
-</section>
-
-<div class="sectionhead"><h2>Your Studios</h2></div>
-<div class="grid" id="studioGrid"></div>
-
-<div class="sectionhead"><h2>Creative Workspace</h2></div>
-
-<div class="workgrid">
-<section class="card pad">
-<h3>✧ Story Starter</h3>
-<textarea class="field" id="idea" placeholder="Describe your movie idea..."></textarea>
-<div class="row">
-<button class="btn primary" id="outlineBtn">Create Story Outline</button>
-<button class="btn" id="saveIdea">Save Idea</button>
-</div>
-<div class="note">Create and organise your movie concepts.</div>
-<div class="output hidden" id="outline"></div>
-</section>
-
-<section class="card pad">
-<h3>✦ Ask Jennie</h3>
-<div class="chatlog" id="chatlog">
-<div class="bubble">Hello! I'm Jennie, your creative companion. What are we creating today?</div>
-</div>
-<div class="row">
-<input class="field" id="chatInput" placeholder="Ask Jennie..." style="flex:1;min-width:0">
-<button class="btn primary" id="sendBtn">Send</button>
-</div>
-<div class="note">AI model connection is not yet configured.</div>
-</section>
-</div>
-
-<div class="sectionhead"><h2>My Projects</h2></div>
-<section class="card pad">
-<div class="projectlist" id="projectList">No saved projects yet.</div>
-</section>
-
-<div class="footer">
-JENN.AI STUDIO · BUILD YOUR STORY, ONE SCENE AT A TIME
-<br>Free-first creative workspace.
-</div>
-</div>
-
-<div class="modal hidden" id="modal">
-<div class="modalbox">
-<button class="btn close" id="closeModal">Close ✕</button>
-<div id="modalContent"></div>
-</div>
-</div>
-
-<script>
-const studios=[
-["✧","Story Studio","Ideas, plots, scripts and scenes."],
-["♙","Character Studio","Create consistent characters."],
-["🎬","Film Studio","Cinematic scene planning."],
-["◖","Voice Studio","Dialogue and voice direction."],
-["◇","3D Studio","Environments and camera concepts."],
-["♫","Audio Studio","Music and sound effects."],
-["▤","Movie Editor","Timeline, subtitles and transitions."],
-["▣","My Projects","Manage your projects."]
-];
-
-const $=id=>document.getElementById(id);
-
-studios.forEach((s,i)=>{
-let b=document.createElement("button");
-b.className="card studio";
-b.innerHTML=`<div class="icon">${s[0]}</div><h3>${s[1]}</h3><p>${s[2]}</p>`;
-b.onclick=()=>openStudio(i);
-$("studioGrid").appendChild(b);
-});
-
-function getProjects(){
-try{return JSON.parse(localStorage.getItem("jennProjects")||"[]")}
-catch(e){return []}
+  color-scheme: dark;
+  --bg:#0b0911;
+  --panel:#171220;
+  --panel2:#211a2c;
+  --line:#3a2b49;
+  --text:#f5efff;
+  --muted:#a99bb8;
+  --accent:#b77aff;
 }
 
-function renderProjects(){
-let p=getProjects();
-$("projectList").innerHTML=p.length?
-p.map(x=>`<div class="project">${escapeHtml(x.title)} — ${new Date(x.date).toLocaleDateString()}</div>`).join("")
-:"No saved projects yet.";
+* {box-sizing:border-box}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font:15px/1.4 system-ui,Arial,sans-serif;
 }
 
-function escapeHtml(s){
-return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-
-function saveProject(title,content){
-let p=getProjects();
-p.unshift({title,content,date:new Date().toISOString()});
-localStorage.setItem("jennProjects",JSON.stringify(p.slice(0,50)));
-renderProjects();
-}
-
-function openStudio(i){
-$("modalContent").innerHTML=`
-<h2>${studios[i][0]} ${studios[i][1]}</h2>
-<p>${studios[i][2]}</p>
-<textarea class="field" id="studioNote" placeholder="Write your ideas here..."></textarea>
-<div class="row"><button class="btn primary" id="saveStudio">Save Project</button></div>
-<p class="small">This is the initial workspace. AI generation services are not connected yet.</p>`;
-$("modal").classList.remove("hidden");
-
-$("saveStudio").onclick=()=>{
-let v=$("studioNote").value.trim();
-if(!v)return alert("Write something first.");
-saveProject(studios[i][1],v);
-$("modal").classList.add("hidden");
-};
-}
-
-$("closeModal").onclick=()=>$("modal").classList.add("hidden");
-$("startBtn").onclick=()=>$("idea").focus();
-$("askTop").onclick=()=>$("chatInput").focus();
-$("projectsBtn").onclick=()=>$("projectList").scrollIntoView({behavior:"smooth"});
-
-$("saveIdea").onclick=()=>{
-let v=$("idea").value.trim();
-if(!v)return alert("Write an idea first.");
-saveProject("Story Idea",v);
-alert("Idea saved!");
-};
-
-$("outlineBtn").onclick=()=>{
-let v=$("idea").value.trim();
-if(!v)return alert("Describe your idea first.");
-
-$("outline").textContent=
-`WORKING TITLE
-${v.slice(0,70)}
-
-1. OPENING
-Introduce the world and protagonist.
-
-2. DEVELOPMENT
-Build relationships, obstacles and tension.
-
-3. CLIMAX
-Bring the central conflict to its turning point.
-
-4. RESOLUTION
-Show the consequences and final image.
-
-NEXT: Create character profiles and key scenes.`;
-
-$("outline").classList.remove("hidden");
-};
-
-function reply(q){
-let t=q.toLowerCase();
-
-if(t.includes("story")||t.includes("plot"))
-return "Let's develop your story. Who is the protagonist, what do they want, and what stands in their way?";
-
-if(t.includes("character"))
-return "Let's create a character profile: appearance, personality, motivation, fears and relationships.";
-
-if(t.includes("film")||t.includes("scene"))
-return "Let's plan the location, camera angle, lighting, movement, mood and sound.";
-
-if(t.includes("voice")||t.includes("dialogue"))
-return "Let's prepare dialogue with speaker names, language, emotions and pauses.";
-
-if(t.includes("edit"))
-return "Let's organise scenes, transitions, subtitles, music and dialogue.";
-
-return "Tell me more about your filmmaking idea. I can help organise stories, characters, scenes, voices and editing plans. A real AI model still needs to be connected.";
-}
-
-function send(){
-let q=$("chatInput").value.trim();
-if(!q)return;
-
-let a=document.createElement("div");
-a.className="bubble user";
-a.textContent=q;
-$("chatlog").appendChild(a);
-
-let r=document.createElement("div");
-r.className="bubble";
-r.textContent=reply(q);
-$("chatlog").appendChild(r);
-
-$("chatInput").value="";
-$("chatlog").scrollTop=$("chatlog").scrollHeight;
-}
-
-$("sendBtn").onclick=send;
-$("chatInput").addEventListener("keydown",e=>{
-if(e.key==="Enter")send();
-});
-
-renderProjects();
-</script>
-<!-- JENN.AI 3D STUDIO -->
-<section id="jenn-3d-studio">
-  <div class="studio-heading">
-    <div>
-      <span class="studio-tag">JENN.AI CREATIVE ENGINE</span>
-      <h2>3D Studio</h2>
-      <p>Create and explore 3D scenes in your browser.</p>
-    </div>
-    <span class="studio-live">● LIVE VIEWPORT</span>
-  </div>
-
-  <div class="studio-layout">
-    <div class="viewport-panel">
-      <div id="jenn3d-viewport">
-        <div class="viewport-loading">Loading 3D Studio...</div>
-      </div>
-      <div class="viewport-caption">
-        DRAG TO ROTATE · PINCH TO ZOOM
-      </div>
-    </div>
-
-    <div class="studio-controls">
-      <h3>Scene Objects</h3>
-
-      <button onclick="jennAddObject('box')">＋ Add Cube</button>
-      <button onclick="jennAddObject('sphere')">＋ Add Sphere</button>
-      <button onclick="jennAddObject('torus')">＋ Add Torus</button>
-
-      <label for="jenn3d-color">Object Colour</label>
-      <input id="jenn3d-color" type="color" value="#b879ff"
-        onchange="jennChangeColor(this.value)">
-
-      <button onclick="jennToggleAnimation()" id="jenn3d-motion">
-        Pause Animation
-      </button>
-
-      <button onclick="jennResetScene()">Reset Scene</button>
-
-      <div class="studio-status" id="jenn3d-status">
-        1 object in scene
-      </div>
-    </div>
-  </div>
-</section>
-
-<style>
-#jenn-3d-studio {
-  margin: 45px 0;
-  padding: 24px;
-  border: 1px solid #39304e;
-  border-radius: 22px;
-  background: linear-gradient(145deg,#171322,#090910);
-  color: #fff;
-}
-#jenn-3d-studio * { box-sizing: border-box; }
-.studio-heading {
+header {
+  height:60px;
+  padding:0 16px;
   display:flex;
-  justify-content:space-between;
   align-items:center;
-  gap:12px;
-  flex-wrap:wrap;
-  margin-bottom:20px;
+  justify-content:space-between;
+  background:#120e1b;
+  border-bottom:1px solid var(--line);
+  position:sticky;
+  top:0;
+  z-index:5;
 }
-.studio-heading h2 { font-size:28px; margin:8px 0; }
-.studio-heading p { color:#aaa2bb; margin:0; }
-.studio-tag { color:#d58cff; font-size:10px; letter-spacing:2px; }
-.studio-live { color:#75e9bd; font-size:10px; }
-.studio-layout {
+
+.brand {
+  font-weight:750;
+  color:#e6c9ff;
+  font-size:19px;
+}
+
+.badge {
+  font-size:11px;
+  color:#cbb4df;
+  letter-spacing:1px;
+}
+
+main {
+  max-width:1450px;
+  margin:auto;
+  padding:14px;
   display:grid;
-  grid-template-columns:minmax(0,1fr) 190px;
-  gap:16px;
+  grid-template-columns:minmax(0,1fr) 330px;
+  gap:14px;
 }
-#jenn3d-viewport {
-  width:100%;
-  height:390px;
-  position:relative;
+
+.workspace,.panel {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
   overflow:hidden;
-  border-radius:16px;
-  background:radial-gradient(circle,#29203e,#080811 75%);
 }
-#jenn3d-viewport canvas {
+
+.viewport {
+  height:min(67vh,680px);
+  min-height:330px;
+  position:relative;
+  background:#100c19;
+}
+
+canvas {
   display:block;
   width:100%;
   height:100%;
   touch-action:none;
 }
-.viewport-loading {
-  position:absolute;
-  top:50%;
-  width:100%;
-  text-align:center;
-  color:#d58cff;
+
+.hint {
+  padding:9px 12px;
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:.7px;
+  border-top:1px solid #2b2035;
 }
-.viewport-caption {
-  color:#8e849f;
-  font-size:10px;
-  padding:10px 2px;
-  letter-spacing:1px;
-}
-.studio-controls {
+
+.sidebar {
   display:flex;
   flex-direction:column;
-  gap:10px;
+  gap:12px;
+  min-width:0;
 }
-.studio-controls h3 { margin:0 0 8px; }
-.studio-controls button {
-  padding:12px;
-  color:white;
-  background:#282037;
-  border:1px solid #59446e;
-  border-radius:10px;
-  cursor:pointer;
+
+.panel {padding:14px}
+
+.panel h2 {
+  font-size:15px;
+  margin:0 0 12px;
+  color:#e5caff;
 }
-.studio-controls button:active { background:#7043a0; }
-.studio-controls label { color:#b9afc9; margin-top:8px; }
-.studio-controls input { width:100%; height:42px; }
-.studio-status {
-  color:#75e9bd;
+
+.section-label {
   font-size:12px;
+  color:var(--muted);
+  margin:13px 0 7px;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+
+.row {
+  display:flex;
+  gap:8px;
+}
+
+.row>* {flex:1;min-width:0}
+
+button {
+  font:inherit;
+  color:var(--text);
+  background:var(--panel2);
+  border:1px solid #554064;
+  border-radius:9px;
+  padding:10px 9px;
+  cursor:pointer;
+  min-height:40px;
+}
+
+button:active {background:#49305e}
+
+button:focus-visible,input:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
+
+.primary {
+  background:#7542a5;
+  border-color:#9868bd;
+}
+
+.danger {
+  border-color:#784454;
+  color:#ffc1ce;
+}
+
+.tool.active {
+  background:#604080;
+  border-color:#c18aff;
+}
+
+.object-list {
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  max-height:190px;
+  overflow:auto;
+}
+
+.object-item {
+  text-align:left;
+  padding:8px 10px;
+  min-height:36px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.object-item.active {
+  background:#4b3261;
+  border-color:#c18aff;
+}
+
+.empty {
+  font-size:13px;
+  color:var(--muted);
+  margin:4px 0;
+}
+
+.field {
+  display:block;
+  margin:9px 0 0;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.field input {
+  display:block;
+  width:100%;
+  margin-top:5px;
+  background:#0f0c16;
+  color:var(--text);
+  border:1px solid #51405e;
+  border-radius:7px;
+  padding:9px;
+  font:inherit;
+}
+
+.field input[type=color] {
+  height:39px;
+  padding:3px;
+}
+
+.transform-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:7px;
+}
+
+.transform-grid .field {margin-top:7px}
+
+.transform-grid input {
+  padding:8px 5px;
+}
+
+.status {
+  font-size:12px;
+  color:#bca9ca;
+  min-height:17px;
   margin-top:8px;
 }
-@media(max-width:650px) {
-  .studio-layout { grid-template-columns:1fr; }
-  #jenn3d-viewport { height:320px; }
-  .studio-controls { display:grid; grid-template-columns:1fr 1fr; }
-  .studio-controls h3,.studio-controls label,
-  .studio-controls input,.studio-status { grid-column:1/-1; }
+
+footer {
+  text-align:center;
+  color:#756b80;
+  font-size:11px;
+  padding:16px;
+}
+
+@media(max-width:850px) {
+  main {
+    grid-template-columns:1fr;
+    padding:10px;
+    gap:10px;
+  }
+
+  .viewport {
+    height:48vh;
+    min-height:290px;
+  }
+
+  .sidebar {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    align-items:start;
+  }
+
+  .sidebar .panel:last-child {
+    grid-column:1/-1;
+  }
+}
+
+@media(max-width:480px) {
+  header {height:54px}
+  .badge {font-size:9px}
+
+  .sidebar {display:flex}
+
+  .viewport {
+    height:43vh;
+    min-height:270px;
+  }
+
+  .panel {padding:12px}
+
+  .transform-grid {gap:5px}
+
+  .transform-grid input {font-size:13px}
 }
 </style>
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
-  }
-}
-</script>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">Jenn.AI Studio</div>
+  <div class="badge">3D CREATION WORKSPACE</div>
+</header>
+
+<main>
+
+<section class="workspace">
+  <div class="viewport">
+    <canvas id="scene" aria-label="Interactive 3D scene"></canvas>
+  </div>
+
+  <div class="hint">
+    DRAG TO ORBIT · PINCH TO ZOOM · SELECT AN OBJECT TO EDIT
+  </div>
+</section>
+
+<aside class="sidebar">
+
+<section class="panel">
+  <h2>Scene Objects</h2>
+
+  <div class="grid">
+    <button data-add="Cube">＋ Cube</button>
+    <button data-add="Sphere">＋ Sphere</button>
+    <button data-add="Cylinder">＋ Cylinder</button>
+    <button data-add="Cone">＋ Cone</button>
+    <button data-add="Torus">＋ Torus</button>
+    <button data-add="Plane">＋ Platform</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>
+    Object Explorer
+    <span id="objectCount" style="color:var(--muted);font-weight:400"></span>
+  </h2>
+
+  <div id="objectList" class="object-list">
+    <p class="empty">No objects yet. Add a shape to begin.</p>
+  </div>
+
+  <div class="row" style="margin-top:9px">
+    <button id="duplicateBtn">Duplicate</button>
+    <button id="deleteBtn" class="danger">Delete</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Transform</h2>
+
+  <div class="grid">
+    <button class="tool active" data-mode="translate">Move</button>
+    <button class="tool" data-mode="rotate">Rotate</button>
+    <button class="tool" data-mode="scale">Scale</button>
+  </div>
+
+  <div id="properties">
+    <p class="empty" style="margin-top:12px">
+      Select an object to edit its properties.
+    </p>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Scene</h2>
+
+  <div class="grid">
+    <button id="saveBtn" class="primary">Save Scene</button>
+    <button id="loadBtn">Load Scene</button>
+    <button id="cameraBtn">Reset Camera</button>
+    <button id="clearBtn" class="danger">Clear Scene</button>
+  </div>
+
+  <div id="status" class="status" role="status"></div>
+</section>
+
+</aside>
+</main>
+
+<footer>
+  Jenn.AI Studio · 3D Workspace
+</footer>
+
 <script type="module">
-import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+import * as THREE from 'three';
 
 import { OrbitControls } from
-'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js';
+'three/addons/controls/OrbitControls.js';
 
-const viewport = document.getElementById('jenn3d-viewport');
+import { TransformControls } from
+'three/addons/controls/TransformControls.js';
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color('#100b1b');
-
-const camera = new THREE.PerspectiveCamera(
-  45, viewport.clientWidth / viewport.clientHeight, 0.1, 100
-);
-camera.position.set(4,3,6);
+const canvas = document.getElementById('scene');
+const viewport = canvas.parentElement;
 
 const renderer = new THREE.WebGLRenderer({
+  canvas,
   antialias:true,
-  alpha:true
+  alpha:false
 });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
-renderer.setSize(viewport.clientWidth,viewport.clientHeight);
+
+renderer.setPixelRatio(
+  Math.min(window.devicePixelRatio || 1,2)
+);
+
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-viewport.innerHTML = '';
-viewport.appendChild(renderer.domElement);
 
-const controls = new OrbitControls(camera,renderer.domElement);
-controls.enableDamping = true;
+const scene = new THREE.Scene();
 
-scene.add(new THREE.AmbientLight(0xffffff,1.5));
+scene.background = new THREE.Color(0x100c19);
 
-const light = new THREE.DirectionalLight(0xffffff,3);
-light.position.set(4,6,5);
-scene.add(light);
+const camera = new THREE.PerspectiveCamera(
+  45,1,0.1,500
+);
 
-const grid = new THREE.GridHelper(12,24,0x8c55bd,0x39294e);
-grid.position.y = -1.2;
+camera.position.set(10,9,13);
+
+const orbit = new OrbitControls(
+  camera,renderer.domElement
+);
+
+orbit.enableDamping = true;
+orbit.target.set(0,1,0);
+orbit.maxPolarAngle = Math.PI * 0.49;
+
+// LIGHTING
+
+scene.add(
+  new THREE.HemisphereLight(
+    0xdccaff,0x21172c,1.8
+  )
+);
+
+const keyLight = new THREE.DirectionalLight(
+  0xffffff,2.2
+);
+
+keyLight.position.set(8,14,9);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(1024,1024);
+
+scene.add(keyLight);
+
+const fillLight = new THREE.PointLight(
+  0x9a62ff,35,45
+);
+
+fillLight.position.set(-8,6,-5);
+scene.add(fillLight);
+
+// FLOOR
+
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(200,200),
+  new THREE.MeshStandardMaterial({
+    color:0x17111f,
+    roughness:0.92
+  })
+);
+
+floor.rotation.x = -Math.PI/2;
+floor.position.y = -0.035;
+floor.receiveShadow = true;
+
+scene.add(floor);
+
+// GRID
+
+const grid = new THREE.GridHelper(
+  100,100,0x79519a,0x392846
+);
+
 scene.add(grid);
 
-const objects = [];
+// TRANSFORM CONTROLS
 
-function addObject(type='box') {
-  let geometry;
+const transform = new TransformControls(
+  camera,renderer.domElement
+);
 
-  if(type==='sphere') geometry=new THREE.SphereGeometry(0.8,48,32);
-  else if(type==='torus') geometry=new THREE.TorusGeometry(0.7,0.25,20,80);
-  else geometry=new THREE.BoxGeometry(1.3,1.3,1.3);
+scene.add(transform.getHelper());
 
-  const material=new THREE.MeshStandardMaterial({
-    color:document.getElementById('jenn3d-color').value,
-    metalness:0.35,
-    roughness:0.3
-  });
+transform.addEventListener(
+  'dragging-changed',
+  e => {
+    orbit.enabled = !e.value;
+  }
+);
 
-  const mesh=new THREE.Mesh(geometry,material);
-  mesh.position.set(objects.length * 1.8, 0, 0);
-  mesh.position.y=0;
-  scene.add(mesh);
-  objects.push(mesh);
-  updateStatus();
+transform.addEventListener(
+  'objectChange',
+  () => refreshTransformFields()
+);
+
+// STATE
+
+let objects = [];
+let selected = null;
+let objectCounter = 0;
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+
+let pointerStart = null;
+
+const listEl = document.getElementById('objectList');
+const propsEl = document.getElementById('properties');
+const statusEl = document.getElementById('status');
+
+// GEOMETRIES
+
+const geometries = {
+
+  Cube: () => new THREE.BoxGeometry(1.5,1.5,1.5),
+
+  Sphere: () => new THREE.SphereGeometry(0.85,32,24),
+
+  Cylinder: () => new THREE.CylinderGeometry(
+    0.7,0.7,1.6,32
+  ),
+
+  Cone: () => new THREE.ConeGeometry(
+    0.85,1.8,32
+  ),
+
+  Torus: () => new THREE.TorusGeometry(
+    0.8,0.25,16,48
+  ),
+
+  Plane: () => new THREE.BoxGeometry(
+    2,0.16,2
+  )
+
+};
+
+function setStatus(message) {
+  statusEl.textContent = message;
 }
 
-window.jennAddObject = addObject;
+// AUTOMATIC POSITIONING
 
-window.jennChangeColor = function(color) {
-  objects.forEach(obj=>obj.material.color.set(color));
-};
+function nextPosition() {
 
-window.jennResetScene = function() {
-  objects.forEach(obj=>{
-    scene.remove(obj);
-    obj.geometry.dispose();
-    obj.material.dispose();
-  });
-  objects.length=0;
-  addObject('box');
-};
+  const spacing = 3.2;
 
-window.jennToggleAnimation = function() {
-  rotating=!rotating;
-  document.getElementById('jenn3d-motion').textContent =
-    rotating ? 'Pause Animation' : 'Play Animation';
-};
+  for(let index=0;index<objects.length+10000;index++) {
 
-function updateStatus() {
-  document.getElementById('jenn3d-status').textContent =
-    objects.length+' object(s) in scene';
-}
+    const col = index % 4;
+    const row = Math.floor(index/4);
 
-let rotating=true;
+    const candidate = new THREE.Vector3(
+      (col-1.5)*spacing,
+      0,
+      row*spacing
+    );
 
-function animate() {
-  requestAnimationFrame(animate);
+    const occupied = objects.some(obj =>
+      Math.abs(obj.position.x-candidate.x)<1.2 &&
+      Math.abs(obj.position.z-candidate.z)<1.2
+    );
 
-  if(rotating) {
-    objects.forEach(obj=>{
-      obj.rotation.y+=0.006;
-      obj.rotation.x+=0.002;
-    });
+    if(!occupied) return candidate;
   }
 
-  controls.update();
-  renderer.render(scene,camera);
+  return new THREE.Vector3(
+    0,0,objects.length*spacing
+  );
 }
 
-addObject('box');
-animate();
+// CREATE OBJECT
 
-window.addEventListener('resize',()=>{
-  const width=viewport.clientWidth;
-  const height=viewport.clientHeight;
-  camera.aspect=width/height;
-  camera.updateProjectionMatrix();
-  renderer.setSize(width,height);
+function makeObject(type,position=null,saved=null) {
+
+  if(!geometries[type]) {
+    throw new Error('Unknown object type: '+type);
+  }
+
+  const material = new THREE.MeshStandardMaterial({
+    color:saved?.color || 0x7650d8,
+    roughness:0.55,
+    metalness:0.12
+  });
+
+  const mesh = new THREE.Mesh(
+    geometries[type](),
+    material
+  );
+
+  objectCounter++;
+
+  mesh.name = saved?.name || `${type} ${objectCounter}`;
+
+  mesh.userData.objectType = type;
+
+  mesh.position.copy(position || nextPosition());
+
+  if(type!=='Plane') {
+    mesh.position.y = position?.y ?? 0.85;
+  } else {
+    mesh.position.y = position?.y ?? 0.08;
+  }
+
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+
+  if(saved) {
+
+    if(saved.position) {
+      mesh.position.fromArray(saved.position);
+    }
+
+    if(saved.rotation) {
+      mesh.rotation.fromArray(saved.rotation);
+    }
+
+    if(saved.scale) {
+      mesh.scale.fromArray(saved.scale);
+    }
+
+  }
+
+  scene.add(mesh);
+  objects.push(mesh);
+
+  return mesh;
+}
+
+function addObject(type) {
+
+  try {
+
+    const mesh = makeObject(type);
+
+    selectObject(mesh);
+
+    setStatus(mesh.name+' added.');
+
+  } catch(error) {
+
+    console.error(error);
+    setStatus('Could not add that object.');
+
+  }
+}
+
+// SELECT OBJECT
+
+function selectObject(mesh) {
+
+  selected = mesh;
+
+  if(mesh) {
+    transform.attach(mesh);
+  } else {
+    transform.detach();
+  }
+
+  renderObjectList();
+  renderProperties();
+}
+
+// OBJECT EXPLORER
+
+function renderObjectList() {
+
+  listEl.replaceChildren();
+
+  document.getElementById('objectCount').textContent =
+    `(${objects.length})`;
+
+  if(!objects.length) {
+
+    const p = document.createElement('p');
+
+    p.className = 'empty';
+    p.textContent = 'No objects yet. Add a shape to begin.';
+
+    listEl.append(p);
+    return;
+  }
+
+  objects.forEach(obj => {
+
+    const button = document.createElement('button');
+
+    button.className =
+      'object-item'+
+      (obj===selected?' active':'');
+
+    button.textContent = '◇ '+obj.name;
+
+    button.addEventListener(
+      'click',
+      () => selectObject(obj)
+    );
+
+    listEl.append(button);
+
+  });
+
+}
+
+// PROPERTIES PANEL
+
+function renderProperties() {
+
+  propsEl.replaceChildren();
+
+  if(!selected) {
+
+    const p = document.createElement('p');
+
+    p.className = 'empty';
+    p.textContent = 'Select an object to edit its properties.';
+
+    propsEl.append(p);
+    return;
+  }
+
+  const name = document.createElement('label');
+
+  name.className = 'field';
+  name.textContent = 'Object name';
+
+  const nameInput = document.createElement('input');
+
+  nameInput.type = 'text';
+  nameInput.maxLength = 60;
+  nameInput.value = selected.name;
+
+  nameInput.addEventListener('change',() => {
+
+    selected.name =
+      nameInput.value.trim() ||
+      selected.userData.objectType;
+
+    renderObjectList();
+
+  });
+
+  name.append(nameInput);
+  propsEl.append(name);
+
+  const color = document.createElement('label');
+
+  color.className = 'field';
+  color.textContent = 'Object colour';
+
+  const colorInput = document.createElement('input');
+
+  colorInput.type = 'color';
+
+  colorInput.value =
+    '#'+selected.material.color.getHexString();
+
+  colorInput.addEventListener('input',() => {
+
+    if(selected) {
+      selected.material.color.set(colorInput.value);
+    }
+
+  });
+
+  color.append(colorInput);
+  propsEl.append(color);
+
+  const fields = [
+
+    ['Position','position',['X','Y','Z'],0.1],
+
+    ['Rotation (degrees)','rotation',['X','Y','Z'],1],
+
+    ['Scale','scale',['X','Y','Z'],0.1]
+
+  ];
+
+  fields.forEach(([title,key,axes,step]) => {
+
+    const heading = document.createElement('div');
+
+    heading.className = 'section-label';
+    heading.textContent = title;
+
+    propsEl.append(heading);
+
+    const group = document.createElement('div');
+
+    group.className = 'transform-grid';
+
+    axes.forEach(axis => {
+
+      const label = document.createElement('label');
+
+      label.className = 'field';
+      label.textContent = axis;
+
+      const input = document.createElement('input');
+
+      input.type = 'number';
+      input.step = String(step);
+
+      input.dataset.transform = key;
+      input.dataset.axis = axis.toLowerCase();
+
+      const a = axis.toLowerCase();
+
+      input.value =
+        key==='rotation'
+        ? THREE.MathUtils.radToDeg(selected.rotation[a]).toFixed(1)
+        : selected[key][a].toFixed(2);
+
+      input.addEventListener('change',() => {
+
+        if(!selected) return;
+
+        const value = Number(input.value);
+
+        if(!Number.isFinite(value)) return;
+
+        if(key==='rotation') {
+
+          selected.rotation[a] =
+            THREE.MathUtils.degToRad(value);
+
+        } else if(key==='scale') {
+
+          selected.scale[a] =
+            Math.max(0.01,value);
+
+        } else {
+
+          selected.position[a] = value;
+
+        }
+
+        input.value =
+          key==='rotation'
+          ? value.toFixed(1)
+          : (key==='scale'?Math.max(0.01,value):value).toFixed(2);
+
+      });
+
+      label.append(input);
+      group.append(label);
+
+    });
+
+    propsEl.append(group);
+
+  });
+
+}
+
+// UPDATE NUMERIC FIELDS DURING TRANSFORMATION
+
+function refreshTransformFields() {
+
+  if(!selected) return;
+
+  propsEl.querySelectorAll(
+    'input[data-transform]'
+  ).forEach(input => {
+
+    const key = input.dataset.transform;
+    const axis = input.dataset.axis;
+
+    const value =
+      key==='rotation'
+      ? THREE.MathUtils.radToDeg(selected.rotation[axis])
+      : selected[key][axis];
+
+    if(document.activeElement!==input) {
+      input.value = value.toFixed(2);
+    }
+
+  });
+
+}
+
+// DELETE OBJECT
+
+function deleteSelected() {
+
+  if(!selected) {
+    setStatus('Select an object first.');
+    return;
+  }
+
+  const old = selected;
+
+  transform.detach();
+  scene.remove(old);
+
+  old.geometry.dispose();
+  old.material.dispose();
+
+  objects = objects.filter(obj=>obj!==old);
+
+  selected = null;
+
+  renderObjectList();
+  renderProperties();
+
+  setStatus('Object deleted.');
+
+}
+
+// DUPLICATE OBJECT
+
+function duplicateSelected() {
+
+  if(!selected) {
+    setStatus('Select an object first.');
+    return;
+  }
+
+  const source = selected;
+
+  const clone = new THREE.Mesh(
+    source.geometry.clone(),
+    source.material.clone()
+  );
+
+  objectCounter++;
+
+  clone.name =
+    source.name+' Copy '+objectCounter;
+
+  clone.userData.objectType =
+    source.userData.objectType;
+
+  clone.position.copy(source.position).add(
+    new THREE.Vector3(1.8,0,1.8)
+  );
+
+  clone.rotation.copy(source.rotation);
+  clone.scale.copy(source.scale);
+
+  clone.castShadow = true;
+  clone.receiveShadow = true;
+
+  scene.add(clone);
+
+  objects.push(clone);
+
+  selectObject(clone);
+
+  setStatus('Object duplicated.');
+
+}
+
+// CLEAR SCENE
+
+function clearScene() {
+
+  transform.detach();
+
+  objects.forEach(obj=>{
+
+    scene.remove(obj);
+
+    obj.geometry.dispose();
+    obj.material.dispose();
+
+  });
+
+  objects = [];
+  selected = null;
+
+  renderObjectList();
+  renderProperties();
+
+  setStatus('Scene cleared.');
+
+}
+
+// SAVE SCENE
+
+function saveScene() {
+
+  const data = objects.map(obj=>({
+
+    type:obj.userData.objectType,
+
+    name:obj.name,
+
+    color:'#'+obj.material.color.getHexString(),
+
+    position:obj.position.toArray(),
+
+    rotation:obj.rotation.toArray(),
+
+    scale:obj.scale.toArray()
+
+  }));
+
+  try {
+
+    localStorage.setItem(
+      'jennAIStudioScene',
+      JSON.stringify(data)
+    );
+
+    setStatus('Scene saved on this device.');
+
+  } catch(error) {
+
+    console.error(error);
+
+    setStatus('Save failed. Device storage may be full.');
+
+  }
+
+}
+
+// LOAD SCENE
+
+function loadScene() {
+
+  const raw = localStorage.getItem(
+    'jennAIStudioScene'
+  );
+
+  if(!raw) {
+    setStatus('No saved scene found on this device.');
+    return;
+  }
+
+  try {
+
+    const data = JSON.parse(raw);
+
+    if(!Array.isArray(data)) {
+      throw new Error('Invalid scene data');
+    }
+
+    clearScene();
+
+    data.forEach(item=>{
+
+      if(!geometries[item.type]) return;
+
+      const mesh = makeObject(
+        item.type,
+        new THREE.Vector3(),
+        item
+      );
+
+      if(item.color) {
+        mesh.material.color.set(item.color);
+      }
+
+    });
+
+    selectObject(
+      objects[objects.length-1] || null
+    );
+
+    setStatus('Saved scene loaded.');
+
+  } catch(error) {
+
+    console.error(error);
+
+    setStatus('Could not load the saved scene.');
+
+  }
+
+}
+
+// RESET CAMERA
+
+function resetCamera() {
+
+  camera.position.set(10,9,13);
+
+  orbit.target.set(0,1,0);
+
+  orbit.update();
+
+  setStatus('Camera reset.');
+
+}
+
+// BUTTON EVENTS
+
+document.querySelectorAll('[data-add]').forEach(button=>{
+
+  button.addEventListener(
+    'click',
+    ()=>addObject(button.dataset.add)
+  );
+
 });
-</script>
-<!-- END JENN.AI 3D STUDIO --></body>
-</html>
+
+document.querySelectorAll('[data-mode]').forEach(button=>{
+
+  button.addEventListener('click',()=>{
+
+    transform.setMode(button.dataset.mode);
+
+    document.querySelectorAll('[data-mode]').forEach(b=>{
+
+      b.classList.toggle('active',b===button);
+
+    });
+
+  });
+
+});
+
+document.getElementById('duplicateBtn')
+.addEventListener('click',duplicateSelected);
+
+document.getElementById('deleteBtn')
+.addEventListener('click',deleteSelected);
+
+document.getElementById('clearBtn')
+.addEventListener('click',clearScene);
+
+document.getElementById('saveBtn')
+.addEventListener('click',saveScene);
+
+document.getElementById('loadBtn')
+.addEventListener('click',loadScene);
+
+document.getElementById('cameraBtn')
+.addEventListener('click',resetCamera);
+
+// TOUCH AND MOUSE SELECTION
+
+renderer.domElement.addEventListener(
+  'pointerdown',
+  event=>{
+
+    pointerStart = {
+      x:event.clientX,
+      y:event.clientY
+    };
+
+  }
+);
+
+renderer.domElement.addEventListener(
+  'pointerup',
+  event=>{
+
+    if(!pointerStart || transform.dragging) return;
+
+    const moved = Math.hypot(
+      event.clientX-pointerStart.x,
+      event.clientY-pointerStart.y
+    );
+
+    pointerStart = null;
+
+    if(moved>7) return;
+
+    const rect =
+      renderer.domElement.getBoundingClientRect();
+
+    pointer.x =
+      ((event.clientX-rect.left)/rect.width)*2-1;
+
+    pointer.y =
+      -((event.clientY-rect.top)/rect.height)*2+1;
+
+    raycaster.setFromCamera(pointer,camera);
+
+    const hits =
+      raycaster.intersectObjects(objects,false);
+
+    if(hits.length) {
+
+      selectObject(hits[0].object);
+
+    } else if(!transform.dragging) {
+
+      selectObject(null);
+
+    }
+
+  }
+);
+
+// RESPONSIVE CANVAS
+
+function resizeRenderer() {
+
+  const width = Math.max(1,viewport.clientWidth);
+
+  cons
