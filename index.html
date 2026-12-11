@@ -1,895 +1,346 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080711">
-<title>Jenn.AI Studio — Your AI Filmmaking Universe</title>
+<meta name="theme-color" content="#090811">
+<title>Jenn.AI Studio</title>
 
 <style>
 :root {
-  --bg:#080711;
-  --panel:rgba(22,19,39,.76);
-  --line:rgba(184,156,255,.17);
-  --purple:#a879ff;
-  --blue:#55c7ff;
-  --text:#f7f3ff;
-  --muted:#a9a2bd;
+--bg:#090811;
+--panel:#141222;
+--line:#302a49;
+--text:#f5f1ff;
+--muted:#aaa3bd;
+--pink:#e78acb;
+--violet:#9b8cff;
+--cyan:#72d9e8;
 }
-
-* {
-  box-sizing:border-box;
+*{box-sizing:border-box}
+body{
+margin:0;
+background:radial-gradient(ellipse at 80% -10%,#342052,transparent 40%),var(--bg);
+color:var(--text);
+font:15px/1.5 system-ui,sans-serif;
 }
-
-html {
-  scroll-behavior:smooth;
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.shell{max-width:1250px;margin:auto;padding:22px}
+.top{
+display:flex;align-items:center;justify-content:space-between;
+border-bottom:1px solid #ffffff18;padding:10px 0 20px;
 }
-
-body {
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Arial,sans-serif;
-  min-height:100vh;
-  overflow-x:hidden;
+.brand{display:flex;align-items:center;gap:12px;font-weight:800}
+.logo{
+width:42px;height:42px;border-radius:14px;
+background:linear-gradient(135deg,var(--pink),var(--violet),var(--cyan));
+display:grid;place-items:center;color:#100d1b;font-weight:900;font-size:20px;
 }
-
-#space {
-  position:fixed;
-  inset:0;
-  z-index:-2;
-  pointer-events:none;
+.brand small{display:block;color:var(--muted);font-size:11px}
+.btn{
+border:1px solid var(--line);background:#ffffff0b;
+color:var(--text);border-radius:12px;padding:10px 15px;
 }
-
-body:before {
-  content:"";
-  position:fixed;
-  inset:0;
-  z-index:-1;
-  pointer-events:none;
-  background:
-  radial-gradient(ellipse at 15% 5%,rgba(113,62,190,.22),transparent 36%),
-  radial-gradient(ellipse at 90% 40%,rgba(35,128,190,.13),transparent 34%),
-  linear-gradient(180deg,rgba(8,7,17,.28),#080711 90%);
+.primary{
+border:0;background:linear-gradient(110deg,#d77fbe,#8d82ef);
+color:#170f23;font-weight:800;
 }
-
-button,input,textarea {
-  font:inherit;
+.hero{
+padding:42px 0 28px;display:grid;
+grid-template-columns:1.35fr .65fr;gap:24px;
 }
-
-button {
-  cursor:pointer;
-  color:inherit;
+.eyebrow{color:var(--cyan);letter-spacing:2px;font-size:11px}
+h1{font-size:clamp(36px,6vw,66px);line-height:1.05}
+.gradient{
+background:linear-gradient(90deg,#fff,var(--pink),#a99aff);
+background-clip:text;color:transparent;
 }
-
-.shell {
-  width:min(1200px,calc(100% - 34px));
-  margin:auto;
+.hero p{color:var(--muted)}
+.card{
+background:linear-gradient(145deg,#ffffff0d,#ffffff04);
+border:1px solid var(--line);border-radius:20px;
 }
-
-/* HEADER */
-
-.topbar {
-  height:76px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  border-bottom:1px solid var(--line);
-  backdrop-filter:blur(18px);
-  position:sticky;
-  top:0;
-  z-index:10;
-  background:rgba(8,7,17,.72);
+.hero-card{padding:25px;text-align:center}
+.orb{
+width:115px;height:115px;border-radius:50%;margin:auto auto 15px;
+background:radial-gradient(circle at 35% 30%,#fff,#e9a3db 15%,#9179f0 45%,#31245e 72%);
+box-shadow:0 0 65px #a68bff77;
+animation:float 4s ease-in-out infinite;
 }
-
-.brand {
-  display:flex;
-  align-items:center;
-  gap:11px;
-  font-weight:800;
-  font-size:18px;
+@keyframes float{50%{transform:translateY(-9px)}}
+.sectionhead{margin:25px 0 14px}
+.sectionhead h2{margin:0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.studio{padding:17px;min-height:140px;text-align:left;color:var(--text)}
+.studio:hover{border-color:var(--violet)}
+.icon{font-size:25px}
+.studio h3{font-size:15px;margin:9px 0 3px}
+.studio p{font-size:12px;color:var(--muted)}
+.workgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pad{padding:20px}
+.field{
+width:100%;border:1px solid var(--line);
+background:#0c0a16;color:white;border-radius:12px;padding:12px;
 }
-
-.brandmark {
-  width:38px;
-  height:38px;
-  border-radius:13px;
-  background:linear-gradient(135deg,#b57cff,#4c9eff);
-  display:grid;
-  place-items:center;
-  box-shadow:0 0 28px #9663ff55;
-  font-size:20px;
+textarea.field{min-height:110px;resize:vertical}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+.output,.chatlog{
+background:#0c0a16;border:1px solid var(--line);
+padding:13px;border-radius:12px;
 }
-
-.brand small {
-  display:block;
-  color:var(--muted);
-  font-size:10px;
-  letter-spacing:1.8px;
-  margin-top:2px;
+.output{white-space:pre-wrap;margin-top:12px}
+.chatlog{height:190px;overflow:auto;display:flex;flex-direction:column;gap:9px}
+.bubble{padding:10px 12px;border-radius:13px;background:#24203a;font-size:13px}
+.user{align-self:flex-end;background:#4b3b70}
+.note,.small{font-size:12px;color:var(--muted);margin-top:12px}
+.projectlist{display:grid;gap:8px}
+.project{padding:11px;border:1px solid var(--line);border-radius:12px}
+.modal{
+position:fixed;inset:0;background:#000a;
+display:grid;place-items:center;padding:18px;z-index:5;
 }
-
-.top-actions {
-  display:flex;
-  gap:10px;
-  align-items:center;
+.modalbox{
+max-width:620px;width:100%;background:#171428;
+border:1px solid var(--line);border-radius:20px;
+padding:22px;max-height:90vh;overflow:auto;
 }
-
-.status {
-  font-size:11px;
-  color:#a9f3d0;
-  border:1px solid #62d7a344;
-  padding:7px 10px;
-  border-radius:30px;
+.hidden{display:none!important}
+.close{float:right}
+.footer{text-align:center;padding:30px;color:var(--muted);font-size:11px}
+@media(max-width:850px){
+.grid{grid-template-columns:repeat(2,1fr)}
+.hero{grid-template-columns:1fr}
+.hero-card{display:none}
+.workgrid{grid-template-columns:1fr}
 }
-
-.avatar {
-  width:34px;
-  height:34px;
-  border-radius:50%;
-  background:linear-gradient(135deg,#8e5bda,#3a9ecb);
-  display:grid;
-  place-items:center;
-  font-weight:800;
-}
-
-/* HERO */
-
-.hero {
-  padding:66px 0 35px;
-  text-align:center;
-}
-
-.eyebrow {
-  display:inline-flex;
-  gap:8px;
-  align-items:center;
-  border:1px solid var(--line);
-  border-radius:30px;
-  padding:8px 13px;
-  color:#d6c7ff;
-  font-size:11px;
-  letter-spacing:1.4px;
-  text-transform:uppercase;
-  background:#ffffff08;
-}
-
-.pulse {
-  width:7px;
-  height:7px;
-  border-radius:50%;
-  background:#78f0d0;
-  box-shadow:0 0 12px #78f0d0;
-}
-
-h1 {
-  font-size:clamp(38px,7vw,72px);
-  line-height:1.02;
-  letter-spacing:-3px;
-  margin:22px 0 15px;
-}
-
-.gradient {
-  background:linear-gradient(100deg,#fff 5%,#c5a4ff 48%,#67d7ff 90%);
-  color:transparent;
-  background-clip:text;
-}
-
-.hero p {
-  max-width:650px;
-  margin:0 auto;
-  color:var(--muted);
-  line-height:1.7;
-  font-size:15px;
-}
-
-.hero-buttons {
-  display:flex;
-  gap:12px;
-  justify-content:center;
-  flex-wrap:wrap;
-  margin-top:25px;
-}
-
-.primary,.secondary {
-  border-radius:13px;
-  padding:13px 19px;
-  border:1px solid var(--line);
-  font-weight:700;
-  font-size:13px;
-  transition:.2s;
-}
-
-.primary {
-  background:linear-gradient(110deg,#9b68ef,#477fe9);
-  box-shadow:0 8px 30px #7548d944;
-  border:0;
-}
-
-.secondary {
-  background:#ffffff09;
-}
-
-.primary:hover,.secondary:hover,.module:hover {
-  transform:translateY(-3px);
-  filter:brightness(1.12);
-}
-
-/* MODULES */
-
-.section-head {
-  display:flex;
-  align-items:end;
-  justify-content:space-between;
-  margin:34px 0 15px;
-}
-
-.section-head h2 {
-  font-size:20px;
-  margin:0;
-}
-
-.section-head p {
-  color:var(--muted);
-  font-size:12px;
-  margin:5px 0 0;
-}
-
-.tiny {
-  font-size:11px;
-  color:var(--muted);
-}
-
-.grid {
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:13px;
-}
-
-.module {
-  position:relative;
-  text-align:left;
-  min-height:157px;
-  padding:18px;
-  border:1px solid var(--line);
-  border-radius:18px;
-  background:linear-gradient(145deg,rgba(34,27,57,.88),rgba(15,15,29,.78));
-  backdrop-filter:blur(14px);
-  transition:.22s;
-  overflow:hidden;
-}
-
-.module:after {
-  content:"";
-  position:absolute;
-  width:120px;
-  height:120px;
-  border-radius:50%;
-  right:-55px;
-  bottom:-65px;
-  background:var(--glow);
-  filter:blur(35px);
-  opacity:.24;
-}
-
-.icon {
-  width:42px;
-  height:42px;
-  border-radius:13px;
-  background:color-mix(in srgb,var(--glow) 18%,transparent);
-  display:grid;
-  place-items:center;
-  font-size:21px;
-  margin-bottom:14px;
-  border:1px solid color-mix(in srgb,var(--glow) 35%,transparent);
-}
-
-.module strong {
-  display:block;
-  font-size:14px;
-}
-
-.module span {
-  display:block;
-  color:var(--muted);
-  font-size:11px;
-  line-height:1.5;
-  margin-top:6px;
-}
-
-.module em {
-  position:absolute;
-  right:14px;
-  top:16px;
-  font-style:normal;
-  color:#b9a4eb;
-  font-size:9px;
-  letter-spacing:1px;
-}
-
-/* LOWER PANELS */
-
-.lower {
-  display:grid;
-  grid-template-columns:1.15fr .85fr;
-  gap:14px;
-  margin:24px 0 55px;
-}
-
-.panel {
-  border:1px solid var(--line);
-  border-radius:19px;
-  background:var(--panel);
-  backdrop-filter:blur(18px);
-  padding:20px;
-}
-
-.panel h3 {
-  margin:0 0 7px;
-  font-size:15px;
-}
-
-.panel .sub {
-  margin:0 0 16px;
-  color:var(--muted);
-  font-size:11px;
-}
-
-.promptbox {
-  width:100%;
-  min-height:95px;
-  resize:vertical;
-  border-radius:13px;
-  border:1px solid var(--line);
-  background:#080711aa;
-  color:var(--text);
-  padding:13px;
-  outline:none;
-}
-
-.promptbox:focus {
-  border-color:#a879ff88;
-}
-
-.row {
-  display:flex;
-  gap:10px;
-  align-items:center;
-  justify-content:space-between;
-  margin-top:11px;
-  flex-wrap:wrap;
-}
-
-/* ASK JENNIE */
-
-.chatline {
-  display:flex;
-  gap:10px;
-  align-items:center;
-}
-
-.orb {
-  width:46px;
-  height:46px;
-  border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#fff,#b98cff 22%,#6b4cc4 50%,#183d7c 78%);
-  box-shadow:0 0 28px #9871ff99;
-  animation:float 3s ease-in-out infinite;
-  flex:none;
-}
-
-@keyframes float {
-  50% {
-    transform:translateY(-6px) scale(1.04);
-    box-shadow:0 0 40px #9871ffcc;
-  }
-}
-
-.chatcopy {
-  font-size:12px;
-  color:var(--muted);
-  line-height:1.5;
-}
-
-.chatcopy strong {
-  color:white;
-  display:block;
-  font-size:14px;
-  margin-bottom:3px;
-}
-
-.chatinput {
-  display:flex;
-  gap:8px;
-  margin-top:17px;
-}
-
-.chatinput input {
-  min-width:0;
-  flex:1;
-  border:1px solid var(--line);
-  background:#080711aa;
-  color:white;
-  border-radius:12px;
-  padding:12px;
-  outline:none;
-  font-size:12px;
-}
-
-.chatinput button {
-  border:0;
-  border-radius:12px;
-  background:#815be0;
-  padding:0 15px;
-  font-weight:700;
-}
-
-/* FOOTER */
-
-.footer {
-  border-top:1px solid var(--line);
-  padding:22px 0 30px;
-  color:#827b97;
-  font-size:10px;
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  flex-wrap:wrap;
-}
-
-.toast {
-  position:fixed;
-  bottom:20px;
-  left:50%;
-  transform:translate(-50%,20px);
-  opacity:0;
-  pointer-events:none;
-  background:#211a36;
-  border:1px solid #9b78e955;
-  padding:12px 16px;
-  border-radius:12px;
-  font-size:12px;
-  transition:.25s;
-  z-index:20;
-}
-
-.toast.show {
-  opacity:1;
-  transform:translate(-50%,0);
-}
-
-/* MOBILE */
-
-@media(max-width:850px) {
-  .grid {
-    grid-template-columns:repeat(2,1fr);
-  }
-
-  .lower {
-    grid-template-columns:1fr;
-  }
-
-  .hero {
-    padding-top:49px;
-  }
-}
-
-@media(max-width:480px) {
-  .shell {
-    width:min(100% - 24px,1200px);
-  }
-
-  .topbar {
-    height:64px;
-  }
-
-  .brand {
-    font-size:15px;
-  }
-
-  .status {
-    font-size:9px;
-    padding:6px 8px;
-  }
-
-  .hero {
-    padding-top:42px;
-  }
-
-  h1 {
-    letter-spacing:-1.8px;
-  }
-
-  .hero p {
-    font-size:13px;
-  }
-
-  .grid {
-    gap:9px;
-  }
-
-  .module {
-    padding:14px;
-    min-height:150px;
-  }
-
-  .panel {
-    padding:16px;
-  }
-}
-
-@media(prefers-reduced-motion:reduce) {
-  *,*:before,*:after {
-    animation:none!important;
-    scroll-behavior:auto!important;
-    transition:none!important;
-  }
+@media(max-width:430px){
+.shell{padding:15px}
+.studio{padding:13px}
 }
 </style>
 </head>
 
 <body>
+<div class="shell">
 
-<canvas id="space"></canvas>
-
-<header class="topbar">
-<div class="shell" style="display:flex;align-items:center;justify-content:space-between;width:100%">
-
+<header class="top">
 <div class="brand">
-<div class="brandmark">✦</div>
-<div>
-Jenn.AI Studio
-<small>YOUR AI FILMMAKING UNIVERSE</small>
+<div class="logo">J</div>
+<div>Jenn.AI Studio<small>YOUR CREATIVE UNIVERSE</small></div>
 </div>
-</div>
-
-<div class="top-actions">
-<span class="status">● Studio preview</span>
-<div class="avatar">J</div>
-</div>
-
-</div>
+<button class="btn" id="projectsBtn">My Projects</button>
 </header>
 
-<main class="shell">
-
 <section class="hero">
-
-<div class="eyebrow">
-<i class="pulse"></i>
-Imagine · Create · Direct
-</div>
-
-<h1>
-Your imagination.<br>
-<span class="gradient">Your universe.</span>
-</h1>
-
-<p>
-Turn a simple idea into a cinematic story.
-Write scripts, shape characters, create scenes
-and bring your movie together — all in one creative studio.
-</p>
-
-<div class="hero-buttons">
-<button class="primary" onclick="goTo('story')">
-＋ Create a movie
-</button>
-
-<button class="secondary" onclick="goTo('modules')">
-Explore the studio ↓
-</button>
-</div>
-
-</section>
-
-<div class="section-head" id="modules">
 <div>
-<h2>Your filmmaking studio</h2>
-<p>Every tool you need, connected in one creative workspace.</p>
-</div>
-<span class="tiny">8 creative departments</span>
-</div>
-
-<section class="grid">
-
-<button class="module" style="--glow:#b27aff" onclick="openModule('Story Studio')">
-<div class="icon">✍️</div>
-<strong>Story Studio</strong>
-<span>Develop ideas, screenplays, dialogue and scene breakdowns.</span>
-<em>01</em>
-</button>
-
-<button class="module" style="--glow:#ff83bb" onclick="openModule('Character Studio')">
-<div class="icon">🧑‍🎤</div>
-<strong>Character Studio</strong>
-<span>Design characters, profiles, looks and continuity.</span>
-<em>02</em>
-</button>
-
-<button class="module" style="--glow:#58caff" onclick="openModule('Film Studio')">
-<div class="icon">🎬</div>
-<strong>Film Studio</strong>
-<span>Plan cinematic shots and generate visual scenes.</span>
-<em>03</em>
-</button>
-
-<button class="module" style="--glow:#7cebd0" onclick="openModule('Voice Studio')">
-<div class="icon">🎙️</div>
-<strong>Voice Studio</strong>
-<span>Create narration, character dialogue and voice tracks.</span>
-<em>04</em>
-</button>
-
-<button class="module" style="--glow:#8f9bff" onclick="openModule('3D Studio')">
-<div class="icon">🌌</div>
-<strong>3D Studio</strong>
-<span>Explore 3D worlds, environments and camera movement.</span>
-<em>05</em>
-</button>
-
-<button class="module" style="--glow:#ffbd73" onclick="openModule('Audio Studio')">
-<div class="icon">🎵</div>
-<strong>Audio Studio</strong>
-<span>Shape atmosphere with music and sound effects.</span>
-<em>06</em>
-</button>
-
-<button class="module" style="--glow:#78aaff" onclick="openModule('Movie Editor')">
-<div class="icon">🎞️</div>
-<strong>Movie Editor</strong>
-<span>Arrange scenes, audio, subtitles and transitions.</span>
-<em>07</em>
-</button>
-
-<button class="module" style="--glow:#c18bff" onclick="openModule('My Projects')">
-<div class="icon">📁</div>
-<strong>My Projects</strong>
-<span>Keep your movie ideas and creative work together.</span>
-<em>08</em>
-</button>
-
-</section>
-
-<section class="lower" id="story">
-
-<div class="panel">
-
-<h3>Start with an idea</h3>
-
-<p class="sub">
-Describe the movie you want to make.
-Your idea is the first frame.
-</p>
-
-<textarea
-class="promptbox"
-id="idea"
-placeholder="Example: A young woman discovers a mysterious letter that changes everything..."
-></textarea>
-
+<div class="eyebrow">ONE IDEA. A WHOLE CINEMATIC UNIVERSE.</div>
+<h1>Your imagination.<br><span class="gradient">Your universe.</span></h1>
+<p>Plan stories, shape characters, design scenes and organise your filmmaking workflow.</p>
 <div class="row">
-
-<span class="tiny">
-Start small. Jennie can help shape the story.
-</span>
-
-<button class="primary" onclick="sendIdea()">
-Build my story →
-</button>
-
+<button class="btn primary" id="startBtn">＋ Start a project</button>
+<button class="btn" id="askTop">Ask Jennie ✦</button>
 </div>
-
 </div>
-
-<div class="panel">
-
-<div class="chatline">
-
+<div class="card hero-card">
 <div class="orb"></div>
-
-<div class="chatcopy">
-<strong>Ask Jennie</strong>
-Your creative companion inside Jenn.AI Studio.
+<h3>Ask Jennie</h3>
+<p>Your creative filmmaking companion.</p>
 </div>
-
-</div>
-
-<p class="sub" style="margin-top:16px">
-Ask for story ideas, scene suggestions,
-character concepts or filmmaking guidance.
-</p>
-
-<div class="chatinput">
-
-<input
-id="chat"
-placeholder="Ask Jennie something..."
-onkeydown="if(event.key==='Enter')chatDemo()"
->
-
-<button onclick="chatDemo()">Send</button>
-
-</div>
-
-<p class="tiny" id="chatreply" style="margin:12px 0 0">
-Assistant preview — AI connection will be added in a later step.
-</p>
-
-</div>
-
 </section>
 
-<footer class="footer">
-<span>© 2026 Jenn.AI Studio · Made for storytellers</span>
-<span>Creative preview · AI services not connected yet</span>
-</footer>
+<div class="sectionhead"><h2>Your Studios</h2></div>
+<div class="grid" id="studioGrid"></div>
 
-</main>
+<div class="sectionhead"><h2>Creative Workspace</h2></div>
 
-<div class="toast" id="toast"></div>
+<div class="workgrid">
+<section class="card pad">
+<h3>✧ Story Starter</h3>
+<textarea class="field" id="idea" placeholder="Describe your movie idea..."></textarea>
+<div class="row">
+<button class="btn primary" id="outlineBtn">Create Story Outline</button>
+<button class="btn" id="saveIdea">Save Idea</button>
+</div>
+<div class="note">Create and organise your movie concepts.</div>
+<div class="output hidden" id="outline"></div>
+</section>
+
+<section class="card pad">
+<h3>✦ Ask Jennie</h3>
+<div class="chatlog" id="chatlog">
+<div class="bubble">Hello! I'm Jennie, your creative companion. What are we creating today?</div>
+</div>
+<div class="row">
+<input class="field" id="chatInput" placeholder="Ask Jennie..." style="flex:1;min-width:0">
+<button class="btn primary" id="sendBtn">Send</button>
+</div>
+<div class="note">AI model connection is not yet configured.</div>
+</section>
+</div>
+
+<div class="sectionhead"><h2>My Projects</h2></div>
+<section class="card pad">
+<div class="projectlist" id="projectList">No saved projects yet.</div>
+</section>
+
+<div class="footer">
+JENN.AI STUDIO · BUILD YOUR STORY, ONE SCENE AT A TIME
+<br>Free-first creative workspace.
+</div>
+</div>
+
+<div class="modal hidden" id="modal">
+<div class="modalbox">
+<button class="btn close" id="closeModal">Close ✕</button>
+<div id="modalContent"></div>
+</div>
+</div>
 
 <script>
+const studios=[
+["✧","Story Studio","Ideas, plots, scripts and scenes."],
+["♙","Character Studio","Create consistent characters."],
+["🎬","Film Studio","Cinematic scene planning."],
+["◖","Voice Studio","Dialogue and voice direction."],
+["◇","3D Studio","Environments and camera concepts."],
+["♫","Audio Studio","Music and sound effects."],
+["▤","Movie Editor","Timeline, subtitles and transitions."],
+["▣","My Projects","Manage your projects."]
+];
 
-function toast(msg) {
-  const t=document.getElementById('toast');
-  t.textContent=msg;
-  t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'),2600);
+const $=id=>document.getElementById(id);
+
+studios.forEach((s,i)=>{
+let b=document.createElement("button");
+b.className="card studio";
+b.innerHTML=`<div class="icon">${s[0]}</div><h3>${s[1]}</h3><p>${s[2]}</p>`;
+b.onclick=()=>openStudio(i);
+$("studioGrid").appendChild(b);
+});
+
+function getProjects(){
+try{return JSON.parse(localStorage.getItem("jennProjects")||"[]")}
+catch(e){return []}
 }
 
-function goTo(id) {
-  document.getElementById(id).scrollIntoView({
-    behavior:'smooth'
-  });
+function renderProjects(){
+let p=getProjects();
+$("projectList").innerHTML=p.length?
+p.map(x=>`<div class="project">${escapeHtml(x.title)} — ${new Date(x.date).toLocaleDateString()}</div>`).join("")
+:"No saved projects yet.";
 }
 
-function openModule(name) {
-  toast(name+' interface is planned for the next build step.');
+function escapeHtml(s){
+return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
-function sendIdea() {
-  const v=document.getElementById('idea').value.trim();
-
-  if(!v) {
-    toast('Write a movie idea first.');
-    return;
-  }
-
-  document.getElementById('chatreply').textContent=
-  'Your idea is ready for the Story Studio. The AI story engine will be connected in a later step.';
-
-  toast('Idea saved in this preview. AI connection comes next.');
+function saveProject(title,content){
+let p=getProjects();
+p.unshift({title,content,date:new Date().toISOString()});
+localStorage.setItem("jennProjects",JSON.stringify(p.slice(0,50)));
+renderProjects();
 }
 
-function chatDemo() {
-  const v=document.getElementById('chat').value.trim();
+function openStudio(i){
+$("modalContent").innerHTML=`
+<h2>${studios[i][0]} ${studios[i][1]}</h2>
+<p>${studios[i][2]}</p>
+<textarea class="field" id="studioNote" placeholder="Write your ideas here..."></textarea>
+<div class="row"><button class="btn primary" id="saveStudio">Save Project</button></div>
+<p class="small">This is the initial workspace. AI generation services are not connected yet.</p>`;
+$("modal").classList.remove("hidden");
 
-  if(!v) {
-    toast('Type a message for Jennie first.');
-    return;
-  }
-
-  document.getElementById('chatreply').textContent=
-  'I’m here to help with that! My live AI connection is not installed yet. We’ll connect Jennie’s brain after the interface is in place.';
-
-  document.getElementById('chat').value='';
+$("saveStudio").onclick=()=>{
+let v=$("studioNote").value.trim();
+if(!v)return alert("Write something first.");
+saveProject(studios[i][1],v);
+$("modal").classList.add("hidden");
+};
 }
 
+$("closeModal").onclick=()=>$("modal").classList.add("hidden");
+$("startBtn").onclick=()=>$("idea").focus();
+$("askTop").onclick=()=>$("chatInput").focus();
+$("projectsBtn").onclick=()=>$("projectList").scrollIntoView({behavior:"smooth"});
+
+$("saveIdea").onclick=()=>{
+let v=$("idea").value.trim();
+if(!v)return alert("Write an idea first.");
+saveProject("Story Idea",v);
+alert("Idea saved!");
+};
+
+$("outlineBtn").onclick=()=>{
+let v=$("idea").value.trim();
+if(!v)return alert("Describe your idea first.");
+
+$("outline").textContent=
+`WORKING TITLE
+${v.slice(0,70)}
+
+1. OPENING
+Introduce the world and protagonist.
+
+2. DEVELOPMENT
+Build relationships, obstacles and tension.
+
+3. CLIMAX
+Bring the central conflict to its turning point.
+
+4. RESOLUTION
+Show the consequences and final image.
+
+NEXT: Create character profiles and key scenes.`;
+
+$("outline").classList.remove("hidden");
+};
+
+function reply(q){
+let t=q.toLowerCase();
+
+if(t.includes("story")||t.includes("plot"))
+return "Let's develop your story. Who is the protagonist, what do they want, and what stands in their way?";
+
+if(t.includes("character"))
+return "Let's create a character profile: appearance, personality, motivation, fears and relationships.";
+
+if(t.includes("film")||t.includes("scene"))
+return "Let's plan the location, camera angle, lighting, movement, mood and sound.";
+
+if(t.includes("voice")||t.includes("dialogue"))
+return "Let's prepare dialogue with speaker names, language, emotions and pauses.";
+
+if(t.includes("edit"))
+return "Let's organise scenes, transitions, subtitles, music and dialogue.";
+
+return "Tell me more about your filmmaking idea. I can help organise stories, characters, scenes, voices and editing plans. A real AI model still needs to be connected.";
+}
+
+function send(){
+let q=$("chatInput").value.trim();
+if(!q)return;
+
+let a=document.createElement("div");
+a.className="bubble user";
+a.textContent=q;
+$("chatlog").appendChild(a);
+
+let r=document.createElement("div");
+r.className="bubble";
+r.textContent=reply(q);
+$("chatlog").appendChild(r);
+
+$("chatInput").value="";
+$("chatlog").scrollTop=$("chatlog").scrollHeight;
+}
+
+$("sendBtn").onclick=send;
+$("chatInput").addEventListener("keydown",e=>{
+if(e.key==="Enter")send();
+});
+
+renderProjects();
 </script>
-
-<!-- THREE.JS 3D STARFIELD -->
-
-<script type="module">
-
-import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
-const canvas=document.getElementById('space');
-
-try {
-
-  const renderer=new THREE.WebGLRenderer({
-    canvas,
-    alpha:true,
-    antialias:false
-  });
-
-  renderer.setPixelRatio(
-    Math.min(devicePixelRatio,1.5)
-  );
-
-  renderer.setSize(innerWidth,innerHeight);
-
-  const scene=new THREE.Scene();
-
-  const camera=new THREE.PerspectiveCamera(
-    65,
-    innerWidth/innerHeight,
-    .1,
-    100
-  );
-
-  camera.position.z=22;
-
-  const count=850;
-  const positions=new Float32Array(count*3);
-
-  for(let i=0;i<count;i++) {
-
-    positions[i*3]=(Math.random()-.5)*48;
-    positions[i*3+1]=(Math.random()-.5)*32;
-    positions[i*3+2]=(Math.random()-.5)*38;
-
-  }
-
-  const geo=new THREE.BufferGeometry();
-
-  geo.setAttribute(
-    'position',
-    new THREE.BufferAttribute(positions,3)
-  );
-
-  const mat=new THREE.PointsMaterial({
-    color:0xbda7ff,
-    size:.055,
-    transparent:true,
-    opacity:.72
-  });
-
-  const stars=new THREE.Points(geo,mat);
-
-  scene.add(stars);
-
-  let w=innerWidth;
-  let h=innerHeight;
-
-  addEventListener('resize',()=>{
-
-    w=innerWidth;
-    h=innerHeight;
-
-    camera.aspect=w/h;
-    camera.updateProjectionMatrix();
-
-    renderer.setSize(w,h);
-
-  });
-
-  let pointerX=0;
-  let pointerY=0;
-
-  addEventListener('pointermove',e=>{
-
-    pointerX=(e.clientX/w-.5)*.7;
-    pointerY=(e.clientY/h-.5)*.5;
-
-  });
-
-  const clock=new THREE.Clock();
-
-  function animate() {
-
-    requestAnimationFrame(animate);
-
-    const t=clock.getElapsedTime();
-
-    stars.rotation.y=t*.012+pointerX*.12;
-    stars.rotation.x=Math.sin(t*.08)*.04+pointerY*.08;
-
-    renderer.render(scene,camera);
-
-  }
-
-  animate();
-
-} catch(e) {
-
-  console.log('3D background fallback active');
-
-}
-
-</script>
-
 </body>
- </html>
+</html>
